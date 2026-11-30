@@ -1,0 +1,12 @@
+{
+  "name": "agent-workflow",
+  "owner": { "name": "shkfaiz" },
+  "description": "Reusable agent skills for iOS development.",
+  "plugins": [
+    {
+      "name": "agent-workflow",
+      "source": "./agent-workflow/plugins/agent-workflow",
+      "description": "Reusable agent skills for iOS development: Scoping, TDD and build/test verification."
+    }
+  ]
+}

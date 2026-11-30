@@ -25,23 +25,23 @@ the gates and git rules. Procedures live in these skills, loaded only when trigg
 
 This repository is a Claude Code **plugin marketplace** with one plugin, `agent-workflow`, that holds all ten skills.
 
-**From GitHub** (after you push this folder to a repository):
+**From GitHub** (this repository):
 ```bash
-claude plugin marketplace add <owner>/<repo>
+claude plugin marketplace add shkfaiz/porge
 claude plugin install agent-workflow@agent-workflow
 ```
 On Claude Code 2.1.275 or later, one line inside a session also works:
 ```
-/plugin install agent-workflow --marketplace <owner>/<repo>
+/plugin install agent-workflow --marketplace shkfaiz/porge
 ```
 
 Skills from a plugin carry its name as a prefix: `/agent-workflow:do-work`. The short form `/do-work`, or just
 saying "do-work ABC-123", also works unless another skill uses the same name.
 
-**Without the plugin:** copy the folders from `plugins/agent-workflow/skills/` into `~/.claude/skills/` (just you)
+**Without the plugin:** copy the folders from `agent-workflow/plugins/agent-workflow/skills/` into `~/.claude/skills/` (just you)
 or `<repo>/.claude/skills/` (one project).
 
-**Updating:** change the skills, bump `version` in `plugins/agent-workflow/.claude-plugin/plugin.json`, push.
+**Updating:** change the skills, bump `version` in `agent-workflow/plugins/agent-workflow/.claude-plugin/plugin.json`, push.
 Before pushing, check with `claude plugin validate .` from this folder.
 
 Nothing is a hard dependency: if a skill is missing, `do-work` says so and does a basic version of that step.
@@ -176,7 +176,7 @@ Given / When / Then blocks, testing what a user or caller sees.
 1. Read the **review packet** in chat: commits, files with reasons, the test list with results, checks, the fresh
    subagent's findings, risks.
 2. Approve the push. Only the ticket's branch is pushed.
-3. Open the **compare view** the agent links: `https://github.com/<owner>/<repo>/compare/<base>...<branch>`.
+3. Open the **compare view** the agent links: `https://github.com/shkfaiz/porge/compare/<base>...<branch>`.
    It shows the full diff without creating a PR or running CI.
 4. Or use **Xcode**: Source Control navigator (⌘2) → Repositories → the branch → select a commit for a side-by-side
    diff; for the whole branch, use the editor's code review (comparison) mode against the base branch. Read the

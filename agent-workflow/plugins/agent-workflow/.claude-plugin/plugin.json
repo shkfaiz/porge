@@ -1,0 +1,6 @@
+{
+  "name": "agent-workflow",
+  "version": "1.0.0",
+  "description": "Reusable agent skills for iOS development: Scoping, TDD and build/test verification.",
+  "author": { "name": "shkfaiz" }
+}
