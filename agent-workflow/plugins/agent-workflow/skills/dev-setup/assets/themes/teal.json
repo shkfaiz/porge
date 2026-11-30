@@ -1,0 +1,18 @@
+{
+  "name": "Teal",
+  "base": "dark",
+  "overrides": {
+    "claude": "#2DD4BF",
+    "claudeShimmer": "#7DEBDC",
+    "permission": "#F5A524",
+    "permissionShimmer": "#FFC766",
+    "suggestion": "#F5A524",
+    "promptBorder": "#2DD4BF",
+    "planMode": "#818CF8",
+    "success": "#4ADE80",
+    "warning": "#FBBF24",
+    "error": "#F87171",
+    "diffAdded": "#14532D",
+    "diffRemoved": "#7F1D1D"
+  }
+}

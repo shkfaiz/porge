@@ -1,0 +1,18 @@
+{
+  "name": "Daylight",
+  "base": "light",
+  "overrides": {
+    "claude": "#1D4ED8",
+    "claudeShimmer": "#3B82F6",
+    "permission": "#C2410C",
+    "permissionShimmer": "#EA580C",
+    "suggestion": "#C2410C",
+    "promptBorder": "#1D4ED8",
+    "planMode": "#0369A1",
+    "success": "#15803D",
+    "warning": "#B45309",
+    "error": "#B91C1C",
+    "diffAdded": "#DCFCE7",
+    "diffRemoved": "#FEE2E2"
+  }
+}

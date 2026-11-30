@@ -1,0 +1,18 @@
+{
+  "name": "Ocean",
+  "base": "dark",
+  "overrides": {
+    "claude": "#6B8CFF",
+    "claudeShimmer": "#9DB2FF",
+    "permission": "#F5A524",
+    "permissionShimmer": "#FFC766",
+    "suggestion": "#F5A524",
+    "promptBorder": "#6B8CFF",
+    "planMode": "#38BDF8",
+    "success": "#4ADE80",
+    "warning": "#FBBF24",
+    "error": "#F87171",
+    "diffAdded": "#14532D",
+    "diffRemoved": "#7F1D1D"
+  }
+}

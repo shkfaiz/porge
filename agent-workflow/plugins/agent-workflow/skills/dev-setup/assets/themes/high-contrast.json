@@ -1,0 +1,18 @@
+{
+  "name": "High Contrast",
+  "base": "dark",
+  "overrides": {
+    "claude": "#FFFFFF",
+    "claudeShimmer": "#D4D4D4",
+    "permission": "#FFE600",
+    "permissionShimmer": "#FFF27A",
+    "suggestion": "#FFE600",
+    "promptBorder": "#FFFFFF",
+    "planMode": "#00E5FF",
+    "success": "#00FF7F",
+    "warning": "#FFB000",
+    "error": "#FF4D4D",
+    "diffAdded": "#004D26",
+    "diffRemoved": "#660000"
+  }
+}

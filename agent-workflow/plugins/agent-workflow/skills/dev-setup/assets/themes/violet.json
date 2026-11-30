@@ -1,0 +1,18 @@
+{
+  "name": "Violet",
+  "base": "dark",
+  "overrides": {
+    "claude": "#A78BFA",
+    "claudeShimmer": "#C4B5FD",
+    "permission": "#FACC15",
+    "permissionShimmer": "#FDE68A",
+    "suggestion": "#FACC15",
+    "promptBorder": "#A78BFA",
+    "planMode": "#38BDF8",
+    "success": "#4ADE80",
+    "warning": "#FB923C",
+    "error": "#F87171",
+    "diffAdded": "#14532D",
+    "diffRemoved": "#7F1D1D"
+  }
+}
