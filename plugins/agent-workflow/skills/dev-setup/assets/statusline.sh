@@ -1,6 +1,7 @@
 #!/bin/bash
 # Claude Code status line, installed by the dev-setup skill.
 # Shows: model · folder · branch (● = uncommitted changes) · ticket + last gate · context bar
+# The bar measures against your auto-compact window (autoCompactWindow or CLAUDE_CODE_AUTO_COMPACT_WINDOW) if set.
 # Reads Claude Code's session JSON on stdin. Needs: jq, git. Works with macOS's bash 3.2.
 
 input=$(cat)
@@ -9,6 +10,31 @@ model=$(printf '%s' "$input" | jq -r '.model.display_name // "Claude"')
 dir=$(printf '%s' "$input" | jq -r '.workspace.current_dir // .cwd // "."')
 pct=$(printf '%s' "$input" | jq -r '.context_window.used_percentage // 0' | cut -d. -f1)
 case "$pct" in ''|*[!0-9]*) pct=0 ;; esac
+tokens=$(printf '%s' "$input" | jq -r '.context_window.total_input_tokens // empty' | cut -d. -f1)
+size=$(printf '%s' "$input" | jq -r '.context_window.context_window_size // empty' | cut -d. -f1)
+
+# Turn "300000", "300k", "1M" into a token count (plain numbers are tokens)
+to_tokens() {
+  v=$(printf '%s' "$1" | tr -d ' "')
+  case "$v" in
+    *[kK]) n=${v%?}; case "$n" in ''|*[!0-9]*) return ;; esac; echo $((n * 1000)) ;;
+    *[mM]) n=${v%?}; case "$n" in ''|*[!0-9]*) return ;; esac; echo $((n * 1000000)) ;;
+    ''|*[!0-9]*) return ;;
+    *) echo "$v" ;;
+  esac
+}
+
+# Auto-compact window: env var, then project local/shared settings, then user settings
+window=$(to_tokens "$CLAUDE_CODE_AUTO_COMPACT_WINDOW")
+if [ -z "$window" ]; then
+  for f in "$dir/.claude/settings.local.json" "$dir/.claude/settings.json" "$HOME/.claude/settings.json"; do
+    if [ -f "$f" ]; then
+      w=$(jq -r '.autoCompactWindow // empty' "$f" 2>/dev/null)
+      window=$(to_tokens "$w")
+      [ -n "$window" ] && break
+    fi
+  done
+fi
 
 DIM=$'\033[2m'; RESET=$'\033[0m'
 GREEN=$'\033[32m'; AMBER=$'\033[33m'; RED=$'\033[31m'; CYAN=$'\033[36m'
@@ -59,13 +85,24 @@ if [ -n "$branch" ]; then
   esac
 fi
 
-# Context bar: 10 cells, green < 50%, amber 50-79%, red >= 80%
+# Context bar: how close to compaction. Measured against the auto-compact window when one is set,
+# otherwise against the model's full window. Green < 50%, amber 50-79%, red >= 80%.
+label=""
+if [ -n "$window" ]; then
+  [ -n "$size" ] && [ "$size" -gt 0 ] 2>/dev/null && [ "$window" -gt "$size" ] && window=$size
+  if [ -z "$tokens" ] && [ -n "$size" ]; then tokens=$((pct * size / 100)); fi
+  if [ -n "$tokens" ] && [ "$window" -gt 0 ] 2>/dev/null; then
+    pct=$((tokens * 100 / window))
+    if [ "$window" -ge 1000000 ]; then label=" of $((window / 1000000))M"; else label=" of $((window / 1000))K"; fi
+  fi
+fi
+[ "$pct" -gt 100 ] && pct=100
 filled=$((pct / 10)); [ "$filled" -gt 10 ] && filled=10
 empty=$((10 - filled))
 if [ "$pct" -ge 80 ]; then colour=$RED; elif [ "$pct" -ge 50 ]; then colour=$AMBER; else colour=$GREEN; fi
 bar=""
 i=0; while [ $i -lt $filled ]; do bar="${bar}▓"; i=$((i + 1)); done
 i=0; while [ $i -lt $empty ]; do bar="${bar}░"; i=$((i + 1)); done
-out="${out}${SEP}${colour}${bar} ${pct}%${RESET}"
+out="${out}${SEP}${colour}${bar} ${pct}%${label}${RESET}"
 
 printf '%s\n' "$out"

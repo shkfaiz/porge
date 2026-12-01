@@ -18,4 +18,8 @@ gates) and **never edits `AGENTS.md`**.
 6. **Jira:** if useful, offer a short status comment per ticket. Jira connected → ask before posting; not
    connected → say so and give the text to paste.
 
+7. **Retro, last:** if no retro ran this session (or the user said "maybe later"), ask: "Run a retro on today's
+   session? `yes` → type `/retro` · `maybe later` · `no`". Not installed → mention `dev-setup` step 13 can add it.
+   Improvements to this workflow's skills go to the `agent-workflow` repository as an issue or PR.
+
 Keep it short enough to paste into a stand-up note.

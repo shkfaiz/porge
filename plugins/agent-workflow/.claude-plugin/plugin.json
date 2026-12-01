@@ -1,0 +1,5 @@
+{
+  "name": "agent-workflow",
+  "description": "Gated, test-first ticket workflow: do-work coordinator, planning, TDD, self-review, changelog, PR watch, side sessions, AGENTS.md writer and machine setup",
+  "version": "1.0.0"
+}
