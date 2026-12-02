@@ -37,7 +37,7 @@ Claude plans, tests and codes. You approve every step that matters.
 
 ```bash
 # 1. Install the plugin (once per Mac)
-claude plugin marketplace add <owner>/<repo>
+claude plugin marketplace add shkfaiz/porge
 claude plugin install agent-workflow@agent-workflow
 ```
 ```text
