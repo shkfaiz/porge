@@ -65,7 +65,7 @@ which bypasses the workflow's gates; `pr-watch` does the same job with approvals
 
 ### 5. Status line
 Shows: **model · folder · branch (● = uncommitted changes) · ticket + last gate · context bar** (green under 50%,
-amber to 79%, red from 80%). Example: `Opus · my-app · feature/ABC-123 ● · ABC-123 F4 approved · ▓▓▓░░░░░░░ 31%`.
+amber to 79%, red from 80%). The bar measures against the auto-compact window (step 6) when one is set. Example: `Opus · my-app · feature/ABC-123 ● · ABC-123 F4 approved · ▓▓▓░░░░░░░ 31%`.
 1. Check for an existing `statusLine` in `~/.claude/settings.json`. If one exists, show it and ask before replacing.
 2. Copy `assets/statusline.sh` to `~/.claude/statusline.sh` and `chmod +x` it.
 3. Merge `{"statusLine": {"type": "command", "command": "~/.claude/statusline.sh", "refreshInterval": 5}}`.
@@ -73,7 +73,22 @@ amber to 79%, red from 80%). Example: `Opus · my-app · feature/ABC-123 ● · 
 4. Test it: pipe a sample JSON into the script and show the output.
 The ticket part reads `tickets/<ID>/notes.md` when the branch is `bug/<ID>` or `feature/<ID>`.
 
-### 6. Colour theme
+### 6. Auto-compact window
+When the conversation gets long, Claude Code **compacts** it: it replaces the conversation with a summary and
+carries on. By default that happens near the model's limit, which on 1M-token models is very late.
+1. Check `~/.claude/settings.json` for an existing `autoCompactWindow` and show it (or "Claude Code's default").
+2. Explain in two sentences, then **ask**: "Change when Claude Code compacts? Options: keep the current setting,
+   200K, 300K or 500K tokens. A smaller window keeps sessions faster, cheaper and more focused; this workflow keeps
+   its decisions in files, so compacting earlier loses nothing important."
+   **Nothing is pre-selected.** Skipped or "keep" → change nothing and move on.
+3. Only after the user picks a size: merge `{"autoCompactWindow": <tokens>}` into `~/.claude/settings.json`
+   (backup first). Mention `/autocompact` changes it later and `/autocompact auto` returns to Claude Code's default.
+4. The status line (step 5) measures its bar against a window when one is set, shown as e.g. `80% of 300K`, so
+   red means compaction is close. With none set, it measures against the model's full window.
+5. Suggest a **fresh session per ticket** (or `/clear` between tickets): `do-work <ID>` rebuilds everything from the
+   ticket folder.
+
+### 7. Colour theme
 1. Ask the user to pick a palette (show the table). **Skipped → Ocean.** Questions and approval prompts use
    their own colour so gates stand out.
 
@@ -94,12 +109,12 @@ The ticket part reads `tickets/<ID>/notes.md` when the branch is `bug/<ID>` or `
 4. Mention they can fine-tune colours live in `/theme` (Ctrl+E on a custom theme).
 Claude Code doesn't change Terminal's own colours; that's in Terminal > Settings > Profiles.
 
-### 7. Writing style
+### 8. Writing style
 Append `assets/writing-style.md` to `~/.claude/CLAUDE.md` (create it if missing). It applies in every project.
 If the `dev-setup:writing-style` markers already exist, replace the text between them instead of adding a copy.
 Show the text and ask before writing; let the user edit it first.
 
-### 8. Sound when Claude needs you
+### 9. Sound when Claude needs you
 Ask: "Play a sound when Claude finishes or waits for your approval?" Offer Glass (default), Ping, Hero, Submarine,
 Funk; play a sample with `afplay /System/Library/Sounds/<Name>.aiff`. Then merge into `~/.claude/settings.json`:
 ```json
@@ -107,14 +122,14 @@ Funk; play a sample with `afplay /System/Library/Sounds/<Name>.aiff`. Then merge
 ```
 If a `Notification` hook already exists, show it and ask whether to add alongside or replace.
 
-### 9. Option key
+### 10. Option key
 Ask: "Do you type any characters with Option in Terminal, like # or €?"
 - **No** → tell the user to run **`/terminal-setup`** in Apple Terminal (not inside tmux). It turns on "Use Option as
   Meta Key", so shortcuts like Option+P (switch model) and Option+Enter (new line) work. It also turns off
-  Terminal's bell, which is fine: the sound in step 8 uses a system sound, not the bell.
+  Terminal's bell, which is fine: the sound in step 9 uses a system sound, not the bell.
 - **Yes** → skip, and explain they can use Ctrl+J for a new line instead.
 
-### 10. Xcode connection
+### 11. Xcode connection
 - Check `claude mcp list` for an `xcode` server.
 - Missing → run `claude mcp add --scope user --transport stdio xcode -- xcrun mcpbridge` (available in every
   project), then `claude mcp list`.
@@ -122,7 +137,7 @@ Ask: "Do you type any characters with Option in Terminal, like # or €?"
   "Allow External Agents to Use Xcode Tools" to Always or While Xcode is Open. Also: turn on Claude under
   Intelligence if they want it inside Xcode. Remind them to open the project in Xcode before prompting Claude Code.
 
-### 11. Workflow skills
+### 12. Workflow skills
 Recommend installing the `agent-workflow` plugin (see the README). Otherwise ask where the unzipped `agent-workflow`
 folder is and copy each folder from `plugins/agent-workflow/skills/` (`do-work`, `ticket-workflow`,
 `tdd`, `self-review`, `wrap`, `eod`, `write-agents-md`, `side-session`, `pr-watch`, `dev-setup`) into
@@ -130,19 +145,55 @@ folder is and copy each folder from `plugins/agent-workflow/skills/` (`do-work`,
 and skip copying.
 An existing folder with the same name → show what differs and ask before replacing (back it up first).
 
-### 12. Specialist skills (optional)
-Ask: "Install any language or framework skills? (optional; the workflow runs fine without them)". Skipped → move on.
-If yes:
-1. Ask for the topics (e.g. UI framework, concurrency, testing, accessibility, architecture, security, simulator)
-   and where to find skills; for Swift, the curated list at `https://github.com/twostraws/swift-agent-skills`
-   links to community skills by topic. Suggest **one skill per topic**.
-2. For each chosen skill: clone it into a temporary folder, then show the user its **licence**, its author, and a
-   short summary of what its `SKILL.md` tells the agent to do. Flag anything unexpected (running commands,
-   fetching URLs, instructions unrelated to the topic). Install **only after the user approves that skill**.
-3. Copy the skill folder (the one with `SKILL.md`) into `~/.claude/skills/`. Never overwrite one of this workflow's
-   skills; on a name clash, ask for a different folder name.
-4. Tell the user they're optional: if removed later, nothing breaks. Updating = pull the repo again and re-copy.
+### 13. Specialist skills (optional)
+Optional add-ons; the workflow runs fine without them. Skipped → move on.
 
-### 13. Report
+**13a. Architecture skill (Swift / iOS projects).** Ask: "Install an architecture skill from the curated Swift list?
+It helps the design step and code review pick and apply patterns (MVVM, Coordinator, TCA and others)." On yes:
+1. **Read the list now** (it changes over time): clone `https://github.com/twostraws/swift-agent-skills` with
+   `--depth 1` into a temporary folder and read the **"Architecture Skills"** section of its `README.md`. Show each
+   entry: name, author, repository link. (At the time of writing it has one: *Swift Architecture Skill* by Lasha
+   Efremidze, `efremidze/swift-architecture-skill`.) More than one → ask which; suggest **one**.
+2. **Already installed?** Look for a folder with that skill's name in `~/.claude/skills/` and for it in
+   `claude plugin list`. Found → show the version and offer to update instead.
+3. **Review before installing:** clone the chosen repository into a temporary folder and show:
+   - the **licence** (the list only accepts permissive licences such as MIT, Apache 2, BSD, ISC, Unlicense; anything
+     else → flag it and ask);
+   - the author and last update (`git log -1 --format=%ad`);
+   - a short summary of what its `SKILL.md` tells the agent to do;
+   - anything unexpected (downloading, installing or running things, instructions unrelated to architecture).
+4. **Ask how to install** and wait for a yes:
+   - **Copy the folder (default):** find the folder that contains `SKILL.md` (for this skill:
+     `swift-architecture-skill/swift-architecture-skill/`, with its `references/`; not the repo's test tooling) and
+     copy it into `~/.claude/skills/`. Back up an existing copy first.
+   - **Plugin** (only if the repo has `.claude-plugin/marketplace.json`): give the two commands for the user to
+     run, e.g. `/plugin marketplace add efremidze/swift-architecture-skill` and
+     `/plugin install swift-architecture-skill@swift-architecture-skill`.
+5. **Verify:** `ls ~/.claude/skills/<name>/SKILL.md` (or `claude plugin list`). Tell the user it's picked up in
+   the next session, that `do-work`'s design step and `self-review` use it automatically, and how to update it later
+   (`git pull` in the clone and copy again, or update through `/plugin`).
+
+**13b. Other topics.** Ask: "Any other topics? (e.g. UI framework, concurrency, testing, accessibility, security,
+simulator)". For each, use the matching section of the same list (or a source the user names), suggest **one skill
+per topic**, and follow steps 2–5 above.
+
+**13c. Retro skill (recommended).** Ask: "Install Matt Pocock's `/retro`? At the end of a session it suggests
+improvements to your setup and to these skills. You type `/retro` to run it; nothing runs on its own." On yes:
+1. Clone `https://github.com/mattpocock/skills` with `--depth 1` into a temporary folder.
+2. Review as in step 3 above: licence (MIT at the time of writing), last update, and a summary of
+   `skills/engineering/retro/SKILL.md`. It needs his `writing-for-agents` skill
+   (`skills/productivity/writing-for-agents/`), so review that too.
+3. Copy **only these two folders** into `~/.claude/skills/`: `retro` and `writing-for-agents`. Don't install his whole
+   plugin by default: it includes skills with the same names as this workflow's (for example `tdd`), which would
+   compete. If the user wants his full set anyway, give them the plugin commands from his README and point out the
+   overlap.
+4. Verify both `SKILL.md` files are in place. Updating later: `git pull` in the clone and copy the two folders again.
+
+Rules for all three:
+- Install **only after the user approves that specific skill**.
+- Never overwrite one of this workflow's skills; on a name clash, ask for a different folder name.
+- Tell the user they're optional: removing one later breaks nothing.
+
+### 14. Report
 A table with one line per step: ✅ done · ⏭️ skipped · ❌ needs the user (with the exact command or click path).
 End with: restart Claude Code if the theme folder or skills were new, then run `/theme` to pick the theme.

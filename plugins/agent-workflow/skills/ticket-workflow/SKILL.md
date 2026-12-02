@@ -21,6 +21,29 @@ Every draft starts with `Status: draft`. Only `do-work` changes it to `approved`
 Never overwrite an approved file; if it must change, `do-work` re-opens its gate.
 Never write secrets, credentials or customer personal data into these files.
 
+## History check (part of F1 and B1)
+
+When the work changes existing code, find out why it is the way it is **before** writing the PRD or the expected
+behaviour. Code written months ago carries decisions that aren't visible in the code itself.
+
+1. **Find the files** the change will touch (read the code path).
+2. **Find earlier work on them:**
+   - `git log --format='%h %ad %s' --date=short -- <files>` and `git log --grep '<ID>'` (commits carry ticket IDs,
+     e.g. `feat(ABC-123): …`); `git blame` on the specific lines when it matters;
+   - the pull requests for those commits (`gh pr list --search <commit sha>` or `gh pr view`), including review
+     comments that explain choices;
+   - **decision notes** in the Decisions folder from Workflow settings (default `docs/decisions/`) that mention
+     these files, the module or the earlier ticket IDs;
+   - the earlier ticket folders (`<ticket folder>/<old ID>/`), if they exist on this machine;
+   - the changelog lines for those tickets.
+3. **The existing tests are the current spec.** List the tests that cover this code and what behaviour they pin.
+4. **Summarise in a short "History" note** at the top of `prd.md` (or the bug's expected behaviour): earlier
+   tickets, decisions that still apply, tests that define today's behaviour, and anything that looks deliberate.
+   Ask about each decision that the change would affect: "In ABC-123 offline shows a retry banner. Keep or change?"
+5. Nothing found (new code, or history too thin) → say so in one line and move on. Don't invent reasons.
+
+The plan (F4) then lists which existing tests must keep passing and which change on purpose, and why.
+
 ## Sizing (part of F1)
 
 | Size | Means | Path |

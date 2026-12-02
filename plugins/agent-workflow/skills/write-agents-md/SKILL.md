@@ -104,6 +104,7 @@ Canonical AI rules; Claude Code loads this via `CLAUDE.md`. <Related projects' A
 
 ## Read before changing
 - <area> → `<docs path>` or the `<project-skill>` skill   (critical areas, design system, contracts)
+- Lasting decisions → `<docs/decisions/>`: read the notes for an area before changing it
 
 ## Workflow settings
 | Key | Value |
@@ -117,6 +118,7 @@ Canonical AI rules; Claude Code loads this via `CLAUDE.md`. <Related projects' A
 | Feature flags | <mechanism> |
 | Too big | > <4> ACs · > <400> changed lines · > <3> days · several screens/endpoints/modules |
 | Target architecture | <pattern>, when <criteria>; otherwise fit the current layout |
+| Decisions | <docs/decisions/> (lasting decision notes, committed) |
 
 ## Workflow
 Start any bug or feature with `do-work` (ticket ID, or paste the description). It runs `ticket-workflow`,

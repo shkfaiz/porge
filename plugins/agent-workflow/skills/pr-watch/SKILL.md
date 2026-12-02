@@ -34,6 +34,11 @@ point out that they would bypass the approval gates and let the user decide.
 
 ## Each round
 
+**After a compaction**, or at the start of any round where you're unsure, re-read `pr-watch.md` and the PR before
+acting: never re-prepare work already listed as waiting, and never treat a summarised "approved" as approval unless
+`notes.md` has the line.
+
+
 1. **Check the basics.** The ticket's branch is checked out (`bug/<ID>` or `feature/<ID>`), and the PR is open and
    is the user's. Wrong branch → stop and say so; don't switch branches. PR merged or closed → say so, update the
    state file and **end the loop**.

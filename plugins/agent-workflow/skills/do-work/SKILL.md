@@ -67,7 +67,7 @@ A **gate** stops and waits for the user's approval. A **check** is automatic and
 ### Bug path
 | Gate | Before it | User approves |
 |---|---|---|
-| **B1 Expected behaviour** | Read the code path, form a root-cause hypothesis, write reproduction steps | "When X, the app should do Y": expected behaviour, reproduction, suspected cause |
+| **B1 Expected behaviour** | Read the code path and its **history** (earlier tickets, decisions, tests), form a root-cause hypothesis, write reproduction steps | "When X, the app should do Y": expected behaviour, reproduction, suspected cause |
 | — | `tdd` bug flow: branch, baseline, reproducing test (red check), fix, green and regression checks, local commits | — |
 | **B2 Push for review** | `self-review` packet | Pushing the branch so they can review it |
 | **B3 Review done** | User reviews in the compare view and Xcode; requested changes fixed test-first | The code |
@@ -77,7 +77,7 @@ A **gate** stops and waits for the user's approval. A **check** is automatic and
 ### Feature path (F4–F7 repeat per slice)
 | Gate | Before it | User approves |
 |---|---|---|
-| **F1 Scope** | `ticket-workflow`: size, PRD, grill me | What is built and what isn't |
+| **F1 Scope** | `ticket-workflow`: **history check** (when changing existing code), size, PRD, grill me | What is built and what isn't |
 | **F2 Design** | `ticket-workflow` system design (only when a design trigger applies) | Options, chosen design, diagram, contracts, risks |
 | **F3 Slices** | `ticket-workflow` slicing (only too big or rewrite) | The slices and their order |
 | **F4 Plan and test list** | `ticket-workflow` plan with the plain-English test list | Architecture decision, files, tests. **No code before this** |
@@ -122,6 +122,24 @@ requests changes. Nothing else writes to it: no progress updates, check results 
   At approval, set `Status: approved` and write the log line. On changes requested, log it, keep the draft,
   revise, and ask again.
 
+## Lasting decisions (docs/decisions/)
+
+Ticket folders are gitignored, so their reasoning disappears with them. Decisions that later work must respect are
+saved in the repository.
+
+- **When to offer:** at the approval of F2 (design), F4 (plan) or B1, if the decision sets or changes something others
+  will follow: a module boundary, a new dependency, a shared contract or data model, a pattern that differs from
+  `AGENTS.md`, or a deliberate "we don't do X here" from a bug's root cause. Ordinary choices inside one feature don't
+  need one.
+- **Ask:** "Save this as a decision note in the repo?" Only on yes:
+  1. Write `<Decisions folder>/<NNNN>-<slug>.md` (default folder `docs/decisions/`; next free four-digit number) from
+     `ticket-workflow/templates/decision.md`: context, decision, alternatives rejected and why, consequences, ticket ID.
+  2. If it implies a project rule, show the one-line change to `AGENTS.md` as a diff and ask separately.
+  3. Commit them on the ticket branch (`docs(<ID>): decision <NNNN> <slug>`), so they're reviewed in the same PR.
+  4. Mention the note in the `notes.md` line for that gate.
+- A decision that replaces an older one: set the old note's "Superseded by" and keep both.
+- The history check (F1/B1) reads these notes first.
+
 ## Git rules
 
 - **Branch:** create it after B1 or F4 from an up-to-date base (`git fetch`, then branch from `origin/<base>`).
@@ -159,9 +177,24 @@ Only on an explicit yes: push, then create the draft PR (`gh pr create --draft -
 
 ## After the draft PR
 
-Report the PR link and mention, in one line, that the user can watch it with `/loop /pr-watch <ID>`. **Don't start
+Report the PR link and mention, in one line, that the user can watch it with `/loop /pr-watch <ID>`. Then offer the
+optional retro (below) as the last thing. **Don't start
 it**: `pr-watch` runs only when the user invokes it. **Never use `/ship` or `/steward`**: they push and reply
 without asking, which bypasses these gates.
+
+## Retro (optional, last thing)
+
+`/retro` (Matt Pocock's retro skill) looks back at the session and suggests improvements to the agent's environment:
+navigation, automated checks, coding standards, `AGENTS.md`, tool use. It's how this workflow and its skills get
+better over time. It only runs when the user types it, so you can only **offer** it.
+
+- **When:** as the very last thing, after the ticket is wrapped up (after the B4/F7 draft PR) or at `eod`. Never in
+  the middle of work, and at most once per session.
+- **Ask:** "Run a retro on this session? `yes` → type `/retro` · `maybe later` → I'll ask again at EOD · `no`".
+  Only "maybe later" brings it back; "no" means don't ask again this session.
+- **Not installed** (no `retro` skill available): say it's optional, that `dev-setup` step 13 can install it, and move on.
+- **What its suggestions may touch:** changes to `AGENTS.md` are proposals through a PR, as always. Improvements to
+  this workflow's own skills go to the `agent-workflow` repository (an issue or a PR), not edited in place.
 
 ## Jira updates
 
@@ -181,6 +214,10 @@ When the ticket folder already exists:
 2. State where things are and what's next, and ask the user to confirm, e.g. "F4 approved; 4 of 6 tests written,
    2 passing, 2 uncommitted files. Continue with test 5?"
 3. Don't redo approved steps; don't assume a gate was approved without a log line.
+
+**After a compaction** (the conversation was summarised), or whenever you're unsure where things stand, run this
+resume check again before the next action. The summary can blur details: what counts is the ticket folder, git and
+the test results, never the summary's memory of an approval.
 
 ## Hard stops
 
