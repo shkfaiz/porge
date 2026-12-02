@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🧭 agent-workflow
+# 🧭 iOS-agent-workflow
 
 **A gated, test-first ticket workflow for Claude Code.**<br>
 Claude plans, tests and codes. You approve every step that matters.
